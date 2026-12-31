@@ -5058,6 +5058,13 @@ function updateMobileLayout() {
   document.body.classList.toggle('show-joysticks', isTouch && isLandscape);
   document.body.classList.toggle('need-rotate', needRotate);
   if (rotateVideo) { if (needRotate) rotateVideo.play().catch(() => {}); else rotateVideo.pause(); }
+
+  // The intro's #intro-tilt panel (shown instead of #intro-controls on mobile
+  // portrait) has no Okay button of its own — it was stuck on screen forever
+  // after rotating, since nothing ever re-checked orientation to close it.
+  if (isTouch && isLandscape && document.body.classList.contains('intro-showing')) {
+    dismissIntro();
+  }
 }
 updateMobileLayout();
 window.addEventListener('resize', updateMobileLayout);
