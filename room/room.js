@@ -5010,7 +5010,13 @@ window.addEventListener('keyup', e => {
 // only — left mirrors WASD (look), right mirrors the arrow keys (move).
 // Both just drive the same `keys` flags above, so updateNavigation doesn't
 // need to know whether the input came from a keyboard or a thumb.
-function bindJoystick(baseEl, knobEl, map) {
+// joystickActive tracks which stick is actively being dragged right now, so
+// updateNavigation can halve speed only for live joystick input (Piyush,
+// 2026-12-31) instead of sniffing device/pointer type — a touch-capable
+// laptop matches `pointer: coarse` too and that wrongly slowed its keyboard
+// controls even though it was never touching the joysticks.
+const joystickActive = { look: false, move: false };
+function bindJoystick(baseEl, knobEl, map, activeKey) {
   const RADIUS = 40, DEADZONE = 0.35;
   let pid = null;
   function apply(nx, ny) {
@@ -5031,21 +5037,22 @@ function bindJoystick(baseEl, knobEl, map) {
   function release(e) {
     if (e.pointerId !== pid) return;
     pid = null;
+    joystickActive[activeKey] = false;
     knobEl.style.transform = 'translate(0px, 0px)';
     apply(0, 0);
   }
-  baseEl.addEventListener('pointerdown', e => { pid = e.pointerId; baseEl.setPointerCapture(pid); move(e); });
+  baseEl.addEventListener('pointerdown', e => { pid = e.pointerId; joystickActive[activeKey] = true; baseEl.setPointerCapture(pid); move(e); });
   baseEl.addEventListener('pointermove', e => { if (e.pointerId === pid) move(e); });
   baseEl.addEventListener('pointerup', release);
   baseEl.addEventListener('pointercancel', release);
 }
 bindJoystick(
   document.querySelector('#joystick-left .joy-base'), document.querySelector('#joystick-left .joy-knob'),
-  { up: 'lookUp', down: 'lookDown', left: 'lookLeft', right: 'lookRight' },
+  { up: 'lookUp', down: 'lookDown', left: 'lookLeft', right: 'lookRight' }, 'look',
 );
 bindJoystick(
   document.querySelector('#joystick-right .joy-base'), document.querySelector('#joystick-right .joy-knob'),
-  { up: 'up', down: 'down', left: 'left', right: 'right' },
+  { up: 'up', down: 'down', left: 'left', right: 'right' }, 'move',
 );
 // Phase 7 follow-up (Piyush, 2026-12-27): same touch+orientation check also
 // drives the rotate-device prompt — landscape shows the joysticks, portrait
@@ -5070,11 +5077,9 @@ updateMobileLayout();
 window.addEventListener('resize', updateMobileLayout);
 window.addEventListener('orientationchange', updateMobileLayout);
 
-// Joysticks drive the same `keys` flags as the keyboard, so halving speed
-// only on touch (Piyush, 2026-12-31) slows the joysticks without touching
-// desktop WASD/arrow-key movement.
-const MOVE_SPEED = LOW_POWER ? 1.5 : 3.0; // +25% (Piyush, 2026-12-27); look speed unchanged
-const TURN_SPEED = LOW_POWER ? 0.9 : 1.8;
+const MOVE_SPEED = 3.0; // +25% (Piyush, 2026-12-27); look speed unchanged
+const TURN_SPEED = 1.8;
+const JOYSTICK_SPEED_SCALE = 0.5; // applied only while a stick is actually being dragged — see joystickActive
 const PITCH_LIMIT = Math.PI / 2 * 0.85; // clamp short of straight up/down, avoids gimbal flip at +-90deg
 const MARGIN = 0.4;
 const forward = new THREE.Vector3();
@@ -5190,10 +5195,11 @@ function updateNavigation(dt) {
   // receptionist card, plinth menu) owns the camera — state.viewMode is
   // 'free' the rest of the time.
   if (state.viewMode !== 'free') return;
-  if (keys.lookLeft) freeYaw += TURN_SPEED * dt;
-  if (keys.lookRight) freeYaw -= TURN_SPEED * dt;
-  if (keys.lookUp) freePitch = Math.min(PITCH_LIMIT, freePitch + TURN_SPEED * dt);
-  if (keys.lookDown) freePitch = Math.max(-PITCH_LIMIT, freePitch - TURN_SPEED * dt);
+  const turnSpeed = TURN_SPEED * (joystickActive.look ? JOYSTICK_SPEED_SCALE : 1);
+  if (keys.lookLeft) freeYaw += turnSpeed * dt;
+  if (keys.lookRight) freeYaw -= turnSpeed * dt;
+  if (keys.lookUp) freePitch = Math.min(PITCH_LIMIT, freePitch + turnSpeed * dt);
+  if (keys.lookDown) freePitch = Math.max(-PITCH_LIMIT, freePitch - turnSpeed * dt);
   // Always re-derive rotation from freeYaw/freePitch rather than nudging
   // camera.rotation.y directly (Piyush, 2026-09-27 — "left/right feels
   // inverted, depends on where I was standing before I clicked"). Root
@@ -5217,10 +5223,11 @@ function updateNavigation(dt) {
     camera.getWorldDirection(forward);
     forward.y = 0; forward.normalize();
     right.set(-forward.z, 0, forward.x); // camera's local +X, world-space
-    if (keys.up) { camera.position.x += forward.x * MOVE_SPEED * dt; camera.position.z += forward.z * MOVE_SPEED * dt; }
-    if (keys.down) { camera.position.x -= forward.x * MOVE_SPEED * dt; camera.position.z -= forward.z * MOVE_SPEED * dt; }
-    if (keys.left) { camera.position.x -= right.x * MOVE_SPEED * dt; camera.position.z -= right.z * MOVE_SPEED * dt; }
-    if (keys.right) { camera.position.x += right.x * MOVE_SPEED * dt; camera.position.z += right.z * MOVE_SPEED * dt; }
+    const moveSpeed = MOVE_SPEED * (joystickActive.move ? JOYSTICK_SPEED_SCALE : 1);
+    if (keys.up) { camera.position.x += forward.x * moveSpeed * dt; camera.position.z += forward.z * moveSpeed * dt; }
+    if (keys.down) { camera.position.x -= forward.x * moveSpeed * dt; camera.position.z -= forward.z * moveSpeed * dt; }
+    if (keys.left) { camera.position.x -= right.x * moveSpeed * dt; camera.position.z -= right.z * moveSpeed * dt; }
+    if (keys.right) { camera.position.x += right.x * moveSpeed * dt; camera.position.z += right.z * moveSpeed * dt; }
   }
   ROOM_COLLIDE_RECTS.forEach(r => keepOutsideRect(camera.position, r));
   WALL_COLLIDE_RECTS.forEach(({ rect, open }) => keepOutsideWallRect(camera.position, rect, open));
