@@ -5070,8 +5070,11 @@ updateMobileLayout();
 window.addEventListener('resize', updateMobileLayout);
 window.addEventListener('orientationchange', updateMobileLayout);
 
-const MOVE_SPEED = 3.0; // +25% (Piyush, 2026-12-27); look speed unchanged
-const TURN_SPEED = 1.8;
+// Joysticks drive the same `keys` flags as the keyboard, so halving speed
+// only on touch (Piyush, 2026-12-31) slows the joysticks without touching
+// desktop WASD/arrow-key movement.
+const MOVE_SPEED = LOW_POWER ? 1.5 : 3.0; // +25% (Piyush, 2026-12-27); look speed unchanged
+const TURN_SPEED = LOW_POWER ? 0.9 : 1.8;
 const PITCH_LIMIT = Math.PI / 2 * 0.85; // clamp short of straight up/down, avoids gimbal flip at +-90deg
 const MARGIN = 0.4;
 const forward = new THREE.Vector3();
