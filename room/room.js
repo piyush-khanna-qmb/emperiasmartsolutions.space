@@ -257,22 +257,28 @@ trademarkLogoTex.colorSpace = THREE.SRGBColorSpace;
 
 // Real photos supplied by Piyush, Phase 6 (2026-10-11/12) — a real, static
 // cover-cropped photo drawn straight onto the panel's canvas for anyone in
-// this map (Piyush/Jain/Govind use their portfolio shot; Vaibhav/Ayush only
-// ever had the one "present in room" shot). Everyone else still gets the
-// initials-avatar placeholder in drawPersonProjection below — no
-// fabricated photo for anyone not in this map.
+// this map. Everyone else still gets the initials-avatar placeholder in
+// drawPersonProjection below — no fabricated photo for anyone not in this map.
 // Piyush (2026-10-12): the 3D spin/flip card built on top of this (front =
 // portfolio, back = room photo, real rotating geometry) was reverted —
 // repositioning the camera to fix its rotation math changed the framing
 // margins for every person's text and photo, not just the 3 with two
 // photos. Not worth that blast radius; back to the simple static photo
 // that was already working for everyone.
+// Replaced with a fresh portfolio-shot batch for all 7 team members
+// (2027-01-01) — every name now uses its own dedicated portfolio photo.
+// The files are pre-cropped on disk to a common head-and-chest framing, so
+// the panel just fits the box to each image's own aspect and draws it whole.
+// The earlier three-mode in-code cropping ('chest'/'full'/default) is gone
+// with them: it existed only to re-frame uncropped source shots at draw time.
 const PERSON_PHOTOS = {
   Piyush: { src: './team-photos/piyush-portfolio.jpg', focusY: 0.5 },
   Jain: { src: './team-photos/jain-portfolio.jpg', focusY: 0.5 },
   Govind: { src: './team-photos/govind-portfolio.jpg', focusY: 0.5 },
-  Vaibhav: { src: './team-photos/vaibhav-room.jpg', focusY: 0.5 },
-  Ayush: { src: './team-photos/ayush-room.jpg', focusY: 0.5 },
+  Vaibhav: { src: './team-photos/vaibhav-portfolio.jpg', focusY: 0.5 },
+  Ayush: { src: './team-photos/ayush-portfolio.jpg', focusY: 0.5 },
+  Vansh: { src: './team-photos/vansh-portfolio.jpg', focusY: 0.5 },
+  Yusuf: { src: './team-photos/yusuf-portfolio.jpg', focusY: 0.5 },
 };
 const personPhotoImages = {};
 Object.entries(PERSON_PHOTOS).forEach(([name, { src }]) => {
@@ -4190,54 +4196,66 @@ function propPaper(x, y, z, ry) {
 // Piyush's review/edit — not confirmed the way the other 3 are.
 // bio is an array of paragraphs — the projection layout (2026-09-27,
 // ported from Piyush's approved bio-card wireframe) supports up to two.
+// Condensed to ~3 lines a paragraph on 2027-01-01 at Piyush's instruction
+// ("edit the text where it appears too long but keep the gist the same"),
+// once the portrait grew to the panel's full height and narrowed the measure.
+// fullName is what the panel prints (supplied by Piyush, 2027-01-01); the key
+// stays the short first name everything else keys off. Ayush has no surname.
 const SOFA_PERSON_INFO = {
   Piyush: {
+    fullName: 'Piyush Khanna',
     role: 'Director & Founder, Emperia',
     bio: [
-      'Piyush founded Emperia to bring intelligent software and physical hardware together into one connected home-automation and robotics ecosystem. As Director, he sets the product and technical direction across the company’s line, from UniHub, the company’s first product, to the upcoming RetroHub.',
-      'With a background in software and applied AI engineering, he works end-to-end across the stack, staying close enough to the build to make the calls that matter while holding the company’s longer-term roadmap.',
+      'Piyush founded Emperia to bring intelligent software and physical hardware together into one connected home-automation and robotics ecosystem.',
+      'As Director he sets product and technical direction, from UniHub to the upcoming RetroHub, working end-to-end across the stack while holding the longer-term roadmap.',
     ],
   },
   Govind: {
+    fullName: 'Govind Panwar',
     role: 'Management Lead',
     bio: [
-      'Govind serves as the operational backbone of Emperia, managing corporate compliance, statutory workflows, and the heavy administrative duties that keep the startup running smoothly. From coordinating statutory filings and CA documentation to managing operational logistics, he ensures all non-technical pillars are securely in place.',
-      'His structured approach to task allocation, resource tracking, and day-to-day administrative management allows the engineering and creative teams to focus entirely on building and innovating. Govind’s quiet efficiency keeps the business side of Emperia fully synchronized with its rapid technical growth.',
+      'Govind is the operational backbone of Emperia, running corporate compliance, statutory filings, CA documentation, and the administrative logistics that keep the startup moving.',
+      'His structured task allocation and resource tracking free the engineering and creative teams to build, keeping the business side in step with Emperia’s technical growth.',
     ],
   },
   Jain: {
+    fullName: 'Harsh Jain',
     role: 'Software Lead',
     bio: [
-      'Jain stands at the intersection of intelligent software and physical hardware, steering the computer vision and AI initiatives at Emperia. His work focuses on advanced technical systems like iris tracking, gaze calibration, and dynamic gesture recognition, translating complex visual algorithms into seamless, real-time user interactions.',
-      'Beyond core AI development, Jain plays a vital hands-on role in rapid prototyping and mechanical design, overseeing the 3D-printed outer casings for core products like UniHub, RetroHub, and the Third Eye system. His ability to bridge the gap between software logic and physical form factor makes him instrumental in shaping products that are as smart on the inside as they are sleek on the outside.',
+      'Jain steers Emperia’s computer vision and AI work, turning iris tracking, gaze calibration, and dynamic gesture recognition into seamless real-time interaction.',
+      'He also leads rapid prototyping and mechanical design, shaping the 3D-printed casings for UniHub, RetroHub, and Third Eye, bridging software logic and physical form.',
     ],
   },
   Vaibhav: {
+    fullName: 'Vaibhav Arya',
     role: 'Electronics Lead',
     bio: [
-      'Vaibhav brings a sharp, engineering-first design philosophy to Emperia, driving both hardware miniaturization and embedded systems architecture. He is the mastermind behind custom PCB design and layout execution, transforming conceptual schematics into production-ready, commercial-grade circuit boards that meet tight form-factor constraints.',
-      'His dual focus on robust embedded firmware and aesthetic product design ensures that every device is reliable, efficient, and ready for deployment. By tightly integrating electronic components with structural requirements, Vaibhav ensures our hardware platforms scale smoothly from prototype to final product.',
+      'Vaibhav drives hardware miniaturization and embedded systems at Emperia, turning schematics into production-ready, commercial-grade PCBs that fit tight form factors.',
+      'Pairing robust embedded firmware with considered product design, he keeps every device reliable, efficient, and able to scale from prototype to final product.',
     ],
   },
   Ayush: {
+    fullName: 'Ayush',
     role: 'Management Assist',
     bio: [
-      'Ayush supports Emperia’s management function, helping coordinate day to day across teams so priorities stay aligned between the technical and operational sides of the company.',
-      'Working closely with the management lead, he helps track tasks, follow up on pending items, and keep the team’s workflow organized: the behind-the-scenes groundwork that keeps a growing startup moving without friction.',
+      'Ayush supports Emperia’s management function, coordinating day to day across teams so technical and operational priorities stay aligned.',
+      'Working with the management lead, he tracks tasks and follows up on pending items, the groundwork that keeps a growing startup moving without friction.',
     ],
   },
   Vansh: {
+    fullName: 'Vansh Singh Solanki',
     role: 'Content & Videography Lead',
     bio: [
-      'Vansh leads content and videography at Emperia, capturing the team’s work, from product builds to behind-the-scenes moments, and shaping it into visual stories that represent the brand.',
-      'From shooting to editing, he owns the visual content pipeline end to end, making sure every video that goes out reflects the same level of craft the team puts into its products.',
+      'Vansh leads content and videography at Emperia, capturing the team’s work, from product builds to behind-the-scenes moments, as visual stories for the brand.',
+      'From shooting to editing he owns the visual content pipeline end to end, so every video reflects the craft the team puts into its products.',
     ],
   },
   Yusuf: {
+    fullName: 'Yusuf Ahamad',
     role: 'Content & Social Media Lead',
     bio: [
-      'Yusuf leads Emperia’s content and social media presence, shaping how the company shows up online, from planning posts to keeping the brand’s voice consistent across platforms.',
-      'He works at the intersection of storytelling and strategy, turning the team’s technical work into content that’s approachable and shareable, helping Emperia build an audience as it grows.',
+      'Yusuf leads Emperia’s content and social media, shaping how the company shows up online and keeping the brand’s voice consistent across platforms.',
+      'Working where storytelling meets strategy, he turns the team’s technical work into content that’s approachable and shareable as Emperia builds an audience.',
     ],
   },
 };
@@ -5582,14 +5600,31 @@ function exitScriptedView(expectedMode, onLeaving) {
 const PERSON_WALL_TARGET = new THREE.Vector3(HW - 0.08, 2.3, -6.4);
 const PERSON_CAM_POS = new THREE.Vector3(2.6, 1.7, -6.4);
 const PANEL_M = { w: 6.2, h: 3.3 };          // the field's size on the wall
-// Widening the photo narrows the text column, which costs lines, which makes
-// the copy taller — and the photo's height tracks the copy, so the crop only
-// partly squares up as PHOTO_W grows. 1.8 lands it near 4:5, still clearly a
-// portrait rather than the square it started as.
-const PANEL_PAD = 0.4, PHOTO_W = 1.8, PHOTO_GAP = 0.45;
-const NAME_M = 0.393, ROLE_M = 0.1085, BODY_M = 0.102, BODY_MIN_M = 0.088;
-// Baseline offsets from the top of the copy column, in metres.
-const NAME_BASE_M = 0.34, ROLE_BASE_M = 0.55, BODY_BASE_M = 0.80;
+// The portrait is sized by HEIGHT, not width (2027-01-01): it spans the panel's
+// full content band with an even margin above and below, and its width falls out
+// of its own aspect — never cropped. Sizing it by width was what left the dead
+// space under it, since its height then tracked the copy instead of the panel.
+const PANEL_PAD = 0.4, PHOTO_GAP = 0.45;
+const PHOTO_MARGIN_M = 0.50;   // even top/bottom margin the portrait leaves
+const PHOTO_MAX_W_M = 2.3;     // cap, so a wide source can't eat the copy column
+const PHOTO_FALLBACK_AR = 0.8; // 4:5, matching the supplied portraits
+// The title auto-fits its measure (2027-01-01, full names): they run from
+// "Ayush" to "Vansh Singh Solanki", so one fixed size either overflows the long
+// ones or wastes the column on the short ones. 0.393 is the old single size and
+// stays the cap, so a short name looks exactly as it did.
+const NAME_MAX_M = 0.393, NAME_MIN_M = 0.19;
+const ROLE_M = 0.1085, BODY_M = 0.102, BODY_MIN_M = 0.088;
+// Baseline-to-baseline gaps under the name, in metres. The name's own baseline
+// comes off its measured cap height, so the rhythm holds at any title size.
+const ROLE_GAP_M = 0.21, BODY_GAP_M = 0.25;
+// Piyush's own portfolio link, under his bio only (2027-01-01). No underline
+// — a top-right arrow glyph beside the label signals "external link" instead.
+const PIYUSH_PORTFOLIO_URL = 'https://piyushkhanna.space';
+const LINK_M = 0.105, LINK_GAP_M = 0.16;
+// Texture-pixel rect of the link label+arrow in the currently-drawn panel,
+// for the click handler's hit test below — null whenever the panel isn't
+// showing Piyush (or hasn't been drawn yet).
+let personLinkRect = null;
 
 // Sized to the wall it lands on rather than to a round multiplier: the
 // reception wall's blank span between the Right gate and the window corner is
@@ -5645,7 +5680,31 @@ function wrapTextLeft(ctx, text, x, y, maxWidth, lineHeight) {
 // otherwise the neutral dashed frame + initials disc placeholder — no
 // fabricated likeness is ever shown for anyone not actually supplied.
 
-function drawPersonProjection(ctx, w, h, { name, role, bio }) {
+// Thin open corner-arrow (top + right edges of a box, plus the diagonal
+// into that corner) — the standard "external link" glyph, drawn as actual
+// strokes rather than the Unicode ↗ character, which renders bulky/font-
+// dependent on canvas and doesn't match the reference (a light stroke, not
+// a solid glyph). (x, y) is the icon's own top-left; size is its box side.
+function drawArrowUpRight(ctx, x, y, size, color, strokeWidth) {
+  const s = size / 24;
+  const px = v => x + v * s, py = v => y + v * s;
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = strokeWidth;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(px(7), py(7)); ctx.lineTo(px(17), py(7)); ctx.lineTo(px(17), py(17));
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(px(7), py(17)); ctx.lineTo(px(17), py(7));
+  ctx.stroke();
+  ctx.restore();
+}
+
+// `name` stays the short key (photo lookup, link test); `fullName` is what the
+// panel prints.
+function drawPersonProjection(ctx, w, h, { name, fullName, role, bio }) {
   ctx.clearRect(0, 0, w, h);
   const PX = w / PANEL_M.w;                   // one metre, in canvas pixels
   const m = v => v * PX;
@@ -5671,15 +5730,51 @@ function drawPersonProjection(ctx, w, h, { name, role, bio }) {
   ctx.fillRect(0, 0, w, h);
   ctx.restore();
 
-  const contentX = m(PANEL_PAD + PHOTO_W + PHOTO_GAP);
+  // ---- portrait is measured before the copy, because the copy column's width
+  // is whatever the photo leaves behind ----
+  const photoMeta = PERSON_PHOTOS[name];
+  const img = personPhotoImages[name];
+  const hasPhoto = photoMeta && img && img.complete && img.naturalWidth > 0;
+  const ar = hasPhoto ? img.naturalWidth / img.naturalHeight : PHOTO_FALLBACK_AR;
+  let pH = h - m(2 * PHOTO_MARGIN_M);
+  let pW = pH * ar;
+  if (pW > m(PHOTO_MAX_W_M)) { pW = m(PHOTO_MAX_W_M); pH = pW / ar; }
+  pW = Math.round(pW); pH = Math.round(pW / ar);
+  const pX = m(PANEL_PAD), pTop = Math.round((h - pH) / 2), pR = m(0.10);
+
+  const contentX = pX + pW + m(PHOTO_GAP);
   const contentMaxW = w - m(PANEL_PAD) - contentX;
+
+  // ---- title size, solved to the measure. Tracking scales with it, so it is
+  // applied before measuring or the fitted size comes out short ----
+  const display = fullName || name;
+  const minName = Math.round(m(NAME_MIN_M));
+  const setName = s => {
+    if ('letterSpacing' in ctx) ctx.letterSpacing = `${s * 0.012}px`;
+    ctx.font = `700 ${s}px ${TYPE.serif}`;
+    return ctx.measureText(display);
+  };
+  let nameSize = Math.round(m(NAME_MAX_M));
+  let nm = setName(nameSize);
+  if (nm.width > contentMaxW) {
+    nameSize = Math.max(minName, Math.floor(nameSize * contentMaxW / nm.width));
+    nm = setName(nameSize);
+    while (nm.width > contentMaxW && nameSize > minName) nm = setName(--nameSize);
+  }
+  const nameAsc = nm.actualBoundingBoxAscent || nameSize * 0.72;
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
 
   // Body size is solved, not fixed: the bios differ by ~2x in length, so one
   // hardcoded size either overflows on the longest or strands the panel on the
   // shortest. Solved before anything is positioned, because the copy column's
   // own height is what centres the composition and sizes the portrait.
+  const hasLink = name === 'Piyush';
+  const linkSize = Math.round(m(LINK_M));
+  const linkGap = Math.round(m(LINK_GAP_M));
+  const linkRowH = hasLink ? linkGap + linkSize : 0;
+
   const paragraphs = Array.isArray(bio) ? bio : [bio];
-  const budget = h - m(2 * 0.22) - m(BODY_BASE_M);
+  const budget = h - m(2 * 0.22) - (nameAsc + m(ROLE_GAP_M + BODY_GAP_M)) - linkRowH;
   let size = Math.round(m(BODY_M)), lead = 0, blocks = [], bioH = 0;
   for (;;) {
     lead = Math.round(size * 1.6);
@@ -5691,62 +5786,102 @@ function drawPersonProjection(ctx, w, h, { name, role, bio }) {
     size -= 1;
   }
   const paraGap = Math.round(size * 0.7);
-  const copyH = m(BODY_BASE_M) + bioH + Math.round(size * 0.24);
-  const top = Math.round((h - copyH) / 2);
+  // Centre the copy on its INK, not on an em box: `top` IS the name's cap line,
+  // so neither a tall em box nor a shorter title leaves dead space above the
+  // block and drops the whole column low against the portrait.
+  const copyInkH = nameAsc + m(ROLE_GAP_M + BODY_GAP_M) + bioH
+    + Math.round(size * 0.24) + linkRowH;
+  const top = Math.round((h - copyInkH) / 2);
+  const nameBaseline = top + nameAsc;
+  const roleBaseline = nameBaseline + m(ROLE_GAP_M);
+  const bodyBaseline = roleBaseline + m(BODY_GAP_M);
 
-  // ---- portrait: fixed 1.5 m wide, height matched to the copy beside it, so
-  // the two columns align top and bottom whatever the bio's length ----
-  const pX = m(PANEL_PAD), pW = m(PHOTO_W), pH = copyH, pR = m(0.097);
-  const photoMeta = PERSON_PHOTOS[name];
-  const img = personPhotoImages[name];
-  const hasPhoto = photoMeta && img && img.complete && img.naturalWidth > 0;
-
+  // ---- portrait: drawn at its own aspect in a box that already matches it,
+  // so cover-fit takes the whole frame and crops nothing. Its own vertical
+  // centring is independent of the copy's, which is what keeps the two columns
+  // reading as one centred composition however long a bio runs ----
   if (hasPhoto) {
     ctx.save();
-    ctx.beginPath(); ctx.roundRect(pX, top, pW, pH, pR); ctx.clip();
-    drawImageCover(ctx, img, pX, top, pW, pH, 0.5, photoMeta.focusY);
+    ctx.beginPath(); ctx.roundRect(pX, pTop, pW, pH, pR); ctx.clip();
+    drawImageCover(ctx, img, pX, pTop, pW, pH, 0.5, photoMeta.focusY);
     ctx.restore();
     ctx.save();
     ctx.strokeStyle = 'rgba(120,96,48,0.45)'; ctx.lineWidth = Math.max(2, m(0.008));
-    ctx.beginPath(); ctx.roundRect(pX, top, pW, pH, pR); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(pX, pTop, pW, pH, pR); ctx.stroke();
     ctx.restore();
   } else {
     ctx.save();
     ctx.strokeStyle = 'rgba(120,96,48,0.35)';
     ctx.setLineDash([m(0.03), m(0.025)]);
     ctx.lineWidth = Math.max(2, m(0.008));
-    ctx.beginPath(); ctx.roundRect(pX, top, pW, pH, pR); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(pX, pTop, pW, pH, pR); ctx.stroke();
     ctx.restore();
-    const r = pW * 0.3, cxp = pX + pW / 2, cyp = top + pH / 2;
+    const r = pW * 0.3, cxp = pX + pW / 2, cyp = pTop + pH / 2;
     const g = ctx.createLinearGradient(cxp - r, cyp - r, cxp + r, cyp + r);
     g.addColorStop(0, '#e8c987'); g.addColorStop(1, '#b8863f');
     ctx.beginPath(); ctx.arc(cxp, cyp, r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
     ctx.fillStyle = '#2a2012';
     ctx.font = `700 ${Math.round(r)}px ${TYPE.serif}`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(name.charAt(0), cxp, cyp + r * 0.04);
+    ctx.fillText(display.charAt(0), cxp, cyp + r * 0.04);
   }
 
   // ---- copy: name, role, body. No outline, no shadow, no rule. ----
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
 
   ctx.fillStyle = TYPE.ink;
-  ctx.font = `700 ${Math.round(m(NAME_M))}px ${TYPE.serif}`;
-  if ('letterSpacing' in ctx) ctx.letterSpacing = `${m(NAME_M) * 0.012}px`;
-  ctx.fillText(name, contentX, top + m(NAME_BASE_M));
+  setName(nameSize);
+  ctx.fillText(display, contentX, nameBaseline);
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
 
   ctx.fillStyle = TYPE.inkDim;
   ctx.font = `600 ${Math.round(m(ROLE_M))}px ${TYPE.bodySerif}`;
-  ctx.fillText(role, contentX, top + m(ROLE_BASE_M));
+  ctx.fillText(role, contentX, roleBaseline);
 
   ctx.fillStyle = TYPE.ink;
   ctx.font = `400 ${size}px ${TYPE.bodySerif}`;
-  let y = top + m(BODY_BASE_M);
+  let y = bodyBaseline;
   blocks.forEach((lines, i) => {
     if (i > 0) y += paraGap;
     lines.forEach(line => { ctx.fillText(line, contentX, y); y += lead; });
   });
+
+  // ---- portfolio link (Piyush only): label + top-right arrow, no
+  // underline — the arrow itself is what signals "this opens elsewhere" ----
+  personLinkRect = null;
+  if (hasLink) {
+    const lastBaseline = y - lead; // last bio line drawn, before the loop's trailing lead
+    const linkBaseline = lastBaseline + linkGap + linkSize;
+    const label = 'piyushkhanna.space';
+    ctx.font = `600 ${linkSize}px ${TYPE.bodySerif}`;
+    const labelW = ctx.measureText(label).width;
+    const arrowSize = Math.round(linkSize * 0.8);
+    const arrowGap = Math.round(linkSize * 0.28);
+
+    ctx.fillStyle = TYPE.ink;
+    ctx.fillText(label, contentX, linkBaseline);
+    // Vertically centred on the label's x-height band, not its full em box.
+    const arrowX = contentX + labelW + arrowGap;
+    const arrowY = linkBaseline - linkSize * 0.78;
+    drawArrowUpRight(ctx, arrowX, arrowY, arrowSize, TYPE.ink, Math.max(1.5, linkSize * 0.09));
+
+    personLinkRect = {
+      x: contentX, y: linkBaseline - linkSize,
+      w: labelW + arrowGap + arrowSize, h: linkSize * 1.3,
+    };
+  }
+}
+
+// `uv` comes straight off the raycaster hit against the projection panel's
+// PlaneGeometry — same convention as handleReceptionCardTap, against the
+// panel's own texture pixel dimensions (2048x1090) rather than its metre size.
+function handlePersonLinkTap(uv) {
+  if (!personLinkRect) return;
+  const px = uv.x * 2048, py = (1 - uv.y) * 1090;
+  const r = personLinkRect;
+  if (px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h) {
+    openExternalLink(PIYUSH_PORTFOLIO_URL);
+  }
 }
 
 function buildPersonProjection() {
@@ -5943,7 +6078,7 @@ function showPersonProjection(name) {
   state.personProjection.currentName = name;
   const paint = () => {
     drawPersonProjection(tex.image.getContext('2d'), tex.image.width, tex.image.height,
-      { name, role: info.role, bio: info.bio });
+      { name, fullName: info.fullName, role: info.role, bio: info.bio });
     tex.needsUpdate = true;
   };
   paint();
@@ -7006,6 +7141,12 @@ renderer.domElement.addEventListener('click', (e) => {
     handleReceptionCardTap(hits[0].uv);
     return;
   }
+  // Piyush's portfolio link on his own bio panel — same UV-hit-rect pattern,
+  // scoped to personDetail mode so it doesn't swallow clicks elsewhere.
+  if (state.viewMode === 'personDetail' && hits[0].object === state.personProjection.mesh) {
+    handlePersonLinkTap(hits[0].uv);
+    return;
+  }
   const target = findInteractable(hits[0].object);
   if (!target) return;
   const kind = target.userData.interactable;
@@ -7039,6 +7180,10 @@ function isPointerOverClickable(hits) {
     const px = hit.uv.x * RECEPTION_CARD_W, py = (1 - hit.uv.y) * RECEPTION_CARD_H;
     const L = receptionCardLayout(RECEPTION_CARD_W, RECEPTION_CARD_H);
     return [L.handback, ...L.actions, ...L.socials].some(r => pointInRect(px, py, r));
+  }
+  if (state.viewMode === 'personDetail' && hit.object === state.personProjection.mesh && personLinkRect) {
+    const px = hit.uv.x * 2048, py = (1 - hit.uv.y) * 1090;
+    return pointInRect(px, py, personLinkRect);
   }
   const target = findInteractable(hit.object);
   if (!target) return false;
